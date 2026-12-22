@@ -36,6 +36,7 @@
 			new SdmVersion(2, 1, 2),
 			new SdmVersion(2, 1, 3),
 			new SdmVersion(2, 2, 0),
+			new SdmVersion(2, 3, 0),
 		};
 
 		private readonly IConnection _connection;

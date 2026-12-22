@@ -36,8 +36,30 @@
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
+		<PackageReference Include="Skyline.DataMiner.Utils.SecureCoding.Analyzers">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+		<PackageReference Include="Skyline.DataMiner.CICD.CSharpAnalysis.Analyzer" >
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
 	</ItemGroup>
 
 	<!-- Can be used to set the location of your local nuget store to copy to -->
 	<Import Project="$(RootDir)\Directory.Build.props.user" Condition="Exists('$(RootDir)\Directory.Build.props.user')" />
+
+	<!-- Can be used to set the location of your local nuget store to copy to -->
+	<Target Name="CopyArtifacts" AfterTargets="DmappCreation" Condition="Exists('$(OutputPath)DataMinerBuild')" >
+		<ItemGroup>
+			<ArtifactFiles Include="$(OutputPath)DataMinerBuild\**\*" />
+		</ItemGroup>
+
+		<Message Importance="High" Text="OutputPath=$(OutputPath)" />
+		<Message Importance="High" Text="ArtifactDir=$(ArtifactDir)" />
+		<Message Importance="High" Text="Exists=$([System.IO.Directory]::Exists('$(OutputPath)DataMinerBuild'))" />
+
+		<Copy
+		  SourceFiles="@(ArtifactFiles)"
+		  DestinationFiles="@(ArtifactFiles->'$(ArtifactDir)\dataminer\$(PackageId)\%(RecursiveDir)%(Filename)%(Extension)')" />
+	</Target>
 </Project>
