@@ -1,0 +1,21 @@
+﻿<Project Sdk="Skyline.DataMiner.Sdk">
+	<PropertyGroup>
+		<TargetFramework>net48</TargetFramework>
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+		<RootNamespace>Skyline.DataMiner.SDM.Registration.UDAPI</RootNamespace>
+	</PropertyGroup>
+
+	<PropertyGroup>
+		<DataMinerType>AutomationScript</DataMinerType>
+		<GenerateDataMinerPackage>False</GenerateDataMinerPackage>
+		<DataMinerSolutionId>52173e49-9185-4772-9b60-c186ee365a81</DataMinerSolutionId>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Newtonsoft.Json" />
+		<PackageReference Include="Skyline.DataMiner.Dev.Automation" VersionOverride="10.6.8" />
+		<PackageReference Include="Newtonsoft.Json" />
+		<PackageReference Include="Skyline.DataMiner.SDM.Registration.Automation" />
+		<PackageReference Include="Skyline.DataMiner.Utils.UserDefinedApiToolkit" />
+	</ItemGroup>
+</Project>

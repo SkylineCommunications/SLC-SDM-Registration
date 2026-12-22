@@ -50,12 +50,15 @@ DATE		VERSION		AUTHOR			COMMENTS
 */
 
 using System;
+using System.Linq;
 
 using Skyline.AppInstaller;
 using Skyline.DataMiner.Automation;
 using Skyline.DataMiner.Net.AppPackages;
+using Skyline.DataMiner.SDM.Registration.Install;
 using Skyline.DataMiner.SDM.Registration.Install.DevPack;
 using Skyline.DataMiner.SDM.Registration.Install.DOM;
+using Skyline.DataMiner.SDM.Registration.Install.UDAPI;
 
 /// <summary>
 /// DataMiner Script Class.
@@ -75,17 +78,43 @@ public class Script
 			engine.Timeout = new TimeSpan(0, 10, 0);
 			engine.GenerateInformation("Starting installation");
 			var installer = new AppInstaller(Engine.SLNetRaw, context);
-			installer.InstallDefaultContent();
 
 			var devPackInstaller = new DevPackInstaller(installer, engine);
 			devPackInstaller.DeployAllDevPacks();
 
 			var domInstaller = new DomInstaller(engine.GetUserConnection(), installer.Log);
 			domInstaller.InstallDefaultContent();
+
+			InstallUdapi(engine, installer);
 		}
 		catch (Exception e)
 		{
 			engine.ExitFail($"Exception encountered during installation: {e}");
 		}
+	}
+
+	private static void InstallUdapi(IEngine engine, AppInstaller installer)
+	{
+		var dataminerVersion = DataMinerVersion.Parse(installer.DataMinerRawVersion);
+		if (dataminerVersion < DataMinerVersion.Parse("10.6.8.0-17285"))
+		{
+			installer.Log($"DataMiner version {dataminerVersion} detected. Skipping UDAPI installation.");
+			return;
+		}
+
+		var udapiScripts = installer.ContentParser.GetAutomationScriptsToInstall()
+			.Where(s => s.ScriptName.Contains("UDAPI"))
+			.ToList();
+		if (!udapiScripts.Any())
+		{
+			return;
+		}
+
+		// Currently we only have 1 script and it's the UDAPI
+		installer.InstallAssemblies();
+		installer.InstallAutomationScripts();
+		installer.InvalidateScriptRunners();
+		installer.InstallUserDefinedApiDefinitions(engine);
+		installer.Log("Installed UDAPI definitions.");
 	}
 }
